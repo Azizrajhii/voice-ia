@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { History, LogOut, Mic, Settings, ShieldCheck, Waves } from "lucide-react";
+import { History, LogOut, Settings, ShieldCheck, Waves } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
+import { BrandMark, ThemeToggle } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -25,13 +26,11 @@ export function AppHeader() {
   const links = user?.role === "admin" ? [...CLIENT_LINKS, ADMIN_LINK] : CLIENT_LINKS;
 
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-card/80 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-border bg-card/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
         <Link to="/dashboard" className="flex shrink-0 items-center gap-2.5">
-          <span className="surface-warm flex size-8 items-center justify-center rounded-lg">
-            <Mic className="size-3.5 text-coral-foreground" />
-          </span>
-          <span className="font-display text-base font-semibold">Souty</span>
+          <BrandMark className="size-8 rounded-lg" />
+          <span className="hidden font-display text-base font-semibold sm:inline">Souty</span>
         </Link>
 
         <nav className="flex items-center gap-1">
@@ -52,10 +51,13 @@ export function AppHeader() {
           ))}
         </nav>
 
-        <Button variant="ghost" size="sm" className="shrink-0" onClick={handleSignOut}>
-          <LogOut className="size-4" />
-          <span className="hidden sm:inline">Sign out</span>
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
+          <Button variant="ghost" size="sm" className="rounded-full" onClick={handleSignOut}>
+            <LogOut className="size-4" />
+            <span className="hidden md:inline">Sign out</span>
+          </Button>
+        </div>
       </div>
     </header>
   );

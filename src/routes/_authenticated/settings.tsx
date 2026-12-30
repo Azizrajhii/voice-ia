@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { Loader2, ShieldCheck, Trash2, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
-import { changePassword, deleteAccount, updateDisplayName } from "@/lib/api";
+import { changePassword, deleteAccount, updateDisplayName, type Lang } from "@/lib/api";
+import { usePreferences } from "@/lib/preferences";
+import { speak } from "@/lib/speech";
+import { cn } from "@/lib/utils";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +32,18 @@ export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
 });
 
+const VOICE_LANGUAGES: [Lang, string][] = [
+  ["derja", "Derja"],
+  ["french", "Français"],
+  ["english", "English"],
+];
+
+const VOICE_PREVIEW: Record<Lang, string> = {
+  derja: "Aslema! Hakka bech nahki m3ak.",
+  french: "Salut ! Voilà comment je vais parler.",
+  english: "Hi! This is how I will sound.",
+};
+
 function SettingsPage() {
   const { user, updateUser, signOut } = useAuth();
   const navigate = useNavigate();
@@ -39,6 +56,7 @@ function SettingsPage() {
   const [savingPassword, setSavingPassword] = useState(false);
 
   const [deleting, setDeleting] = useState(false);
+  const [prefs, updatePrefs] = usePreferences();
 
   async function handleSaveName(event: React.FormEvent) {
     event.preventDefault();
@@ -84,9 +102,9 @@ function SettingsPage() {
 
   return (
     <div>
-      <header className="border-b border-border bg-card/50">
+      <header className="pattern-khatam-light border-b border-border bg-card/50">
         <div className="mx-auto max-w-2xl px-6 py-10">
-          <h1 className="font-display text-3xl font-semibold">Settings</h1>
+          <h1 className="font-display text-4xl font-semibold">Settings</h1>
           <p className="mt-2 text-sm text-muted-foreground">Manage your Souty account.</p>
         </div>
       </header>
@@ -113,6 +131,81 @@ function SettingsPage() {
           <div className="mt-5 flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5" />
             Signed in as {user?.role === "admin" ? "an admin" : "a member"}
+          </div>
+        </section>
+
+        <section className="glass-card rounded-3xl p-6">
+          <h2 className="font-display text-lg font-semibold">Voice</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            How Souty listens and talks back. Saved on this device.
+          </p>
+
+          <div className="mt-5 space-y-6">
+            <div className="space-y-2">
+              <Label>Default language</Label>
+              <div className="flex w-fit items-center gap-1 rounded-full bg-secondary p-1">
+                {VOICE_LANGUAGES.map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => updatePrefs({ defaultLanguage: id })}
+                    className={cn(
+                      "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
+                      prefs.defaultLanguage === id
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="auto-speak">Read replies aloud</Label>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Souty speaks every answer as soon as it arrives.
+                </p>
+              </div>
+              <Switch
+                id="auto-speak"
+                checked={prefs.autoSpeak}
+                onCheckedChange={(checked) => updatePrefs({ autoSpeak: checked })}
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Speaking speed</Label>
+                <span className="font-display text-sm tabular-nums">
+                  {prefs.voiceRate.toFixed(2)}×
+                </span>
+              </div>
+              <Slider
+                min={0.6}
+                max={1.6}
+                step={0.05}
+                value={[prefs.voiceRate]}
+                onValueChange={([rate]) => rate !== undefined && updatePrefs({ voiceRate: rate })}
+                aria-label="Speaking speed"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() =>
+                  speak(VOICE_PREVIEW[prefs.defaultLanguage], prefs.defaultLanguage, {
+                    rate: prefs.voiceRate,
+                  })
+                }
+              >
+                <Volume2 className="size-4" />
+                Preview voice
+              </Button>
+            </div>
           </div>
         </section>
 

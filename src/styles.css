@@ -20,6 +20,7 @@
 
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Noto Kufi Arabic", "Space Grotesk", ui-sans-serif, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -72,6 +73,9 @@
   --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-bar: bar 1s ease-in-out infinite;
   --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-word: word 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :root {
@@ -107,11 +111,8 @@
   --lime: oklch(0.88 0.19 121);
   --lime-foreground: oklch(0.26 0.05 120);
 
-  --gradient-hero: radial-gradient(
-      120% 90% at 15% 0%,
-      oklch(0.31 0.04 40 / 0.9) 0%,
-      transparent 60%
-    ),
+  --gradient-hero:
+    radial-gradient(120% 90% at 15% 0%, oklch(0.31 0.04 40 / 0.9) 0%, transparent 60%),
     radial-gradient(90% 80% at 100% 100%, oklch(0.42 0.09 130 / 0.35) 0%, transparent 65%),
     linear-gradient(160deg, oklch(0.24 0.016 62) 0%, oklch(0.18 0.012 62) 100%);
   --gradient-warm: linear-gradient(135deg, oklch(0.73 0.16 40) 0%, oklch(0.66 0.17 28) 100%);
@@ -153,6 +154,10 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.72 0.17 34);
+
+  --ink: oklch(0.15 0.012 62);
+  --ink-border: oklch(1 0 0 / 10%);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.2), 0 12px 40px oklch(0 0 0 / 0.25);
 }
 
 @keyframes ring-pulse {
@@ -196,6 +201,64 @@
   }
 }
 
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Eight-point khatam star — the tile motif of Tunisian zellige and Sidi Bou Said doors. */
+@utility pattern-khatam {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='white' stroke-opacity='0.07' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+@utility pattern-khatam-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23b4532f' stroke-opacity='0.08' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+@utility font-arabic {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
 @utility surface-hero {
   background-image: var(--gradient-hero);
 }
@@ -231,6 +294,14 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--coral) 35%, transparent);
   }
 
   h1,

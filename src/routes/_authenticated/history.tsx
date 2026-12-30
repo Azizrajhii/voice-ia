@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { Loader2, MessageCircle, Trash2 } from "lucide-react";
+import { Loader2, MessageCircle, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { clearMessages, getMessages, type ConversationMessage } from "@/lib/api";
+import { clearMessages, getMessages, type ConversationMessage, type Lang } from "@/lib/api";
 import { dayLabel } from "@/lib/dates";
+import { RichText } from "@/lib/markdown";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -39,6 +41,19 @@ function HistoryPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [clearing, setClearing] = useState(false);
+  const [query, setQuery] = useState("");
+  const [language, setLanguage] = useState<Lang | "all">("all");
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return messages.filter(
+      (m) =>
+        (language === "all" || m.language === language) &&
+        (!needle ||
+          m.transcript.toLowerCase().includes(needle) ||
+          m.reply.toLowerCase().includes(needle)),
+    );
+  }, [messages, query, language]);
 
   const load = useCallback(async (offset: number) => {
     const { messages: page } = await getMessages(PAGE_SIZE, offset);
@@ -83,10 +98,10 @@ function HistoryPage() {
 
   return (
     <div>
-      <header className="border-b border-border bg-card/50">
+      <header className="pattern-khatam-light border-b border-border bg-card/50">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-6 py-10">
           <div>
-            <h1 className="font-display text-3xl font-semibold">Conversation history</h1>
+            <h1 className="font-display text-4xl font-semibold">Conversation history</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Every exchange you've had with Souty, saved to your account.
             </p>
@@ -136,7 +151,48 @@ function HistoryPage() {
           </div>
         ) : (
           <div className="space-y-8">
-            {messages.map((message) => {
+            <div className="sticky top-16 z-10 -mx-2 flex flex-col gap-3 rounded-2xl bg-background/85 p-2 backdrop-blur-xl sm:flex-row sm:items-center">
+              <label className="glass-card flex h-10 flex-1 items-center gap-2 rounded-full px-4">
+                <Search className="size-4 shrink-0 text-muted-foreground" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search your conversations…"
+                  aria-label="Search conversations"
+                  className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                />
+                {query && (
+                  <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
+                    <X className="size-4 text-muted-foreground hover:text-foreground" />
+                  </button>
+                )}
+              </label>
+              <div className="flex items-center gap-1 self-start rounded-full bg-secondary p-1 sm:self-auto">
+                {(["all", "derja", "french", "english"] as const).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLanguage(id)}
+                    className={cn(
+                      "rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                      language === id
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {id === "all" ? "All" : LANGUAGE_LABEL[id]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {visible.length === 0 && (
+              <p className="py-10 text-center text-sm text-muted-foreground">
+                Nothing matches — try another word or language.
+              </p>
+            )}
+
+            {visible.map((message) => {
               const label = dayLabel(message.created_at);
               const showDayHeading = label !== lastDay;
               lastDay = label;
@@ -156,12 +212,15 @@ function HistoryPage() {
                         {format(new Date(message.created_at), "p")}
                       </time>
                     </div>
-                    <p className="surface-warm w-fit max-w-full rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed text-coral-foreground">
+                    <p
+                      dir="auto"
+                      className="surface-warm ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed text-coral-foreground"
+                    >
                       {message.transcript}
                     </p>
-                    <p className="ml-auto w-fit max-w-full rounded-2xl rounded-bl-md bg-ink px-4 py-2.5 text-sm leading-relaxed text-ink-foreground">
-                      {message.reply}
-                    </p>
+                    <div className="w-fit max-w-[88%] rounded-2xl rounded-bl-md bg-ink px-4 py-2.5 text-sm leading-relaxed text-ink-foreground">
+                      <RichText text={message.reply} />
+                    </div>
                   </div>
                 </div>
               );

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2, Mic } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
+import { BrandMark, BrandWordmark } from "@/components/Brand";
+import { SoutyOrb } from "@/components/SoutyOrb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,13 +66,15 @@ function AuthPage() {
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <section className="surface-hero relative hidden overflow-hidden p-12 text-ink-foreground lg:flex lg:flex-col lg:justify-between">
+        <div className="pattern-khatam pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_top,black,transparent)]" />
         <div className="pointer-events-none absolute -left-24 top-1/3 size-[28rem] rounded-full bg-coral/25 blur-3xl animate-drift" />
         <Link to="/" className="relative flex items-center gap-3">
-          <span className="surface-warm flex size-10 items-center justify-center rounded-2xl">
-            <Mic className="size-5 text-coral-foreground" />
-          </span>
+          <BrandMark className="size-10 rounded-2xl" animated />
           <span className="font-display text-xl font-semibold">Souty</span>
         </Link>
+        <div className="pointer-events-none absolute -right-36 top-[12%] w-[26rem] opacity-90">
+          <SoutyOrb mode={mode === "signup" ? "speaking" : "idle"} />
+        </div>
         <div className="relative max-w-md">
           <h1 className="font-display text-5xl leading-[1.05] font-semibold">
             Your voice.
@@ -91,11 +95,8 @@ function AuthPage() {
 
       <section className="flex items-center justify-center px-6 py-14">
         <div className="w-full max-w-sm animate-rise">
-          <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="surface-warm flex size-9 items-center justify-center rounded-xl">
-              <Mic className="size-4 text-coral-foreground" />
-            </span>
-            <span className="font-display text-lg font-semibold">Souty</span>
+          <Link to="/" className="mb-8 flex lg:hidden">
+            <BrandWordmark />
           </Link>
           <h2 className="font-display text-3xl font-semibold">
             {mode === "signin" ? "Welcome back" : "Create your account"}
@@ -144,7 +145,7 @@ function AuthPage() {
                 autoComplete={mode === "signin" ? "current-password" : "new-password"}
               />
             </div>
-            <Button type="submit" size="lg" className="w-full rounded-xl" disabled={busy}>
+            <Button type="submit" size="lg" className="h-11 w-full rounded-xl" disabled={busy}>
               {busy && <Loader2 className="size-4 animate-spin" />}
               {mode === "signin" ? "Sign in" : "Create account"}
             </Button>

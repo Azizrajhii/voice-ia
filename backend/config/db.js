@@ -29,7 +29,9 @@ export async function connectDatabase() {
       password: MYSQL_PASSWORD,
       database: MYSQL_DATABASE,
       waitForConnections: true,
-      connectionLimit: 10,
+      connectionLimit: Number(process.env.MYSQL_POOL_SIZE || 10),
+      // TiDB Cloud and most hosted MySQL services require TLS.
+      ssl: process.env.MYSQL_SSL === "true" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined,
     });
 
     await pool.query("SELECT 1");

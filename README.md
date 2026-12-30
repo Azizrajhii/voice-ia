@@ -7,6 +7,15 @@ API for the actual conversation.
 
 This project was built with [Lovable](https://lovable.dev).
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Landing page](screenshots/landing.png) | ![Sign up](screenshots/sign-up.png) |
+| ![Voice workspace](screenshots/voice-workspace.png) | ![A real bilingual conversation](screenshots/voice-workspace-conversation.png) |
+| ![Conversation history](screenshots/conversation-history.png) | ![Settings](screenshots/settings.png) |
+| ![Landing page in dark mode](screenshots/landing-dark.png) | ![Voice workspace in dark mode](screenshots/voice-workspace-dark.png) |
+
 ## Stack
 
 - **Frontend**: TanStack Start (React 19), Tailwind, shadcn/ui
@@ -121,7 +130,5 @@ known-broken things.
 - [ ] No deploy target yet (deliberately, for now) — when ready, the backend
       needs a host with a real MySQL instance (Railway, Render, PlanetScale,
       or a VPS), and the frontend needs `VITE_API_URL` pointed at it.
-- [ ] Add 2-3 screenshots or a short screen recording of a real conversation
-      (in Derja, French, and English) to this README.
 - [ ] Rename the repo/package from the generic `tanstack_start_ts` to
       something reflecting the actual product (`souty`, `souty-voice-ai`).
